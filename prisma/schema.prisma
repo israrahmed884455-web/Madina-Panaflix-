@@ -1,0 +1,66 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Customer {
+  id        Int       @id @default(autoincrement())
+  name      String
+  phone     String?
+  createdAt DateTime  @default(now())
+
+  sales     Sale[]
+  payments  Payment[]
+}
+
+model Sale {
+  id          Int       @id @default(autoincrement())
+  billNumber  Int       @unique
+  description String
+  amount      Float
+  type        String
+  createdAt   DateTime  @default(now())
+
+  customerId  Int?
+  customer    Customer? @relation(fields: [customerId], references: [id])
+}
+
+model Payment {
+  id         Int      @id @default(autoincrement())
+  amount     Float
+  createdAt  DateTime @default(now())
+
+  customerId Int
+  customer   Customer @relation(fields: [customerId], references: [id])
+}
+
+model Servant {
+  id        Int       @id @default(autoincrement())
+  name      String
+  salary    Float
+  createdAt DateTime  @default(now())
+
+  advances  Advance[]
+}
+
+model Advance {
+  id        Int      @id @default(autoincrement())
+  amount    Float
+  type      String
+  createdAt DateTime @default(now())
+
+  servantId Int
+  servant   Servant  @relation(fields: [servantId], references: [id])
+}
+
+model Expense {
+  id        Int      @id @default(autoincrement())
+  title     String
+  amount    Float
+  category  String
+  createdAt DateTime @default(now())
+}
